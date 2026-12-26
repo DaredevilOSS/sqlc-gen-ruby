@@ -6,7 +6,7 @@ source 'https://rubygems.org'
 gem 'connection_pool'
 gem 'csv' # used by the generated mysql2 code (:copyfrom); a bundled gem since Ruby 3.4
 gem 'mysql2'
-gem 'pg', '1.7.0'
+gem 'pg', '1.7.1'
 gem 'sqlite3'
 gem 'minitest'
 gem 'rake'
@@ -21,5 +21,5 @@ end
 
 # test/codec_test.rb only: independent protobuf implementation to cross-check the plugin's own codec.
 group :codec_test do
-  gem 'google-protobuf', '~> 4.0'
+  gem 'google-protobuf', '~> 4.37'
 end
