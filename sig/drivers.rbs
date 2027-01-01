@@ -1,0 +1,157 @@
+# Signatures for the parts of the database driver gems (pg, mysql2, sqlite3, connection_pool) that the generated code
+# in examples/ refers to, for `rake steep` only. Deliberately minimal: declare a constant or method here when the
+# generator starts using it (see docs/Testing.md). Not shipped with the plugin or the generated code.
+
+class ConnectionPool[T]
+  def initialize: (**untyped options) { () -> T } -> void
+  def with: [R] (**untyped options) { (T) -> R } -> R
+end
+
+module PG
+  CONNECTION_BAD: ::Integer
+  PQTRANS_IDLE: ::Integer
+  PQTRANS_ACTIVE: ::Integer
+  PQTRANS_INERROR: ::Integer
+
+  def self.connect: (?::String conninfo, **untyped options) -> Connection
+
+  class Connection
+  end
+
+  class Result
+    def fformat: (::Integer column) -> ::Integer
+    def ftype: (::Integer column) -> ::Integer
+  end
+
+  class Error < ::StandardError
+  end
+
+  class ConnectionBad < Error
+  end
+
+  class ServerError < Error
+  end
+
+  class DuplicatePstatement < ServerError
+  end
+
+  class FeatureNotSupported < ServerError
+  end
+
+  class InFailedSqlTransaction < ServerError
+  end
+
+  class InvalidSqlStatementName < ServerError
+  end
+
+  class Coder
+    def initialize: (**untyped params) -> void
+  end
+
+  class SimpleCoder < Coder
+    def encode: (untyped value) -> ::String?
+    def decode: (::String value, ?::Integer tuple, ?::Integer field) -> untyped
+  end
+
+  class CompositeCoder < Coder
+    def encode: (untyped value) -> ::String?
+    def decode: (::String value, ?::Integer tuple, ?::Integer field) -> untyped
+  end
+
+  class CopyCoder < Coder
+    def encode: (::Array[untyped] row) -> ::String
+  end
+
+  module TextEncoder
+    class Boolean < SimpleCoder
+    end
+
+    class Bytea < SimpleCoder
+    end
+
+    class JSON < SimpleCoder
+    end
+
+    class String < SimpleCoder
+    end
+
+    class TimestampWithTimeZone < SimpleCoder
+    end
+
+    class Array < CompositeCoder
+    end
+
+    class CopyRow < CopyCoder
+    end
+  end
+
+  module TextDecoder
+    class String < SimpleCoder
+    end
+
+    class Array < CompositeCoder
+    end
+  end
+
+  class TypeMap
+    module DefaultTypeMappable
+      def default_type_map: () -> TypeMap
+      def default_type_map=: (TypeMap type_map) -> TypeMap
+    end
+  end
+
+  class TypeMapAllStrings < TypeMap
+  end
+
+  class TypeMapByOid < TypeMap
+    include TypeMap::DefaultTypeMappable
+
+    def add_coder: (Coder coder) -> self
+  end
+
+  class TypeMapByClass < TypeMap
+    include TypeMap::DefaultTypeMappable
+
+    def []=: (::Module klass, Coder? coder) -> Coder?
+  end
+
+  class TypeMapInRuby < TypeMap
+    include TypeMap::DefaultTypeMappable
+
+    def typecast_result_value: (Result result, ::Integer tuple, ::Integer field) -> untyped
+  end
+
+  class BasicTypeMapForResults < TypeMapByOid
+    def initialize: (untyped connection, **untyped options) -> void
+  end
+
+  class BasicTypeMapForQueries < TypeMapByClass
+    def initialize: (untyped connection, **untyped options) -> void
+  end
+end
+
+module Mysql2
+  class Client
+    def initialize: (**untyped options) -> void
+  end
+
+  class Error < ::StandardError
+    class ConnectionError < Error
+    end
+  end
+end
+
+module SQLite3
+  class Database
+  end
+
+  class Statement
+  end
+
+  class ResultSet
+    include ::Enumerable[::Array[untyped]]
+
+    def initialize: (Database db, Statement stmt) -> void
+    def each: () { (::Array[untyped]) -> void } -> self
+  end
+end
