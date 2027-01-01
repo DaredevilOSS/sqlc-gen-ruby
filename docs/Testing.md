@@ -28,22 +28,23 @@ Each layer answers a different question, and each runs in CI.
 | `codec_test.rb` | the hand-written protobuf codec against Google's `google-protobuf` (a test-only gem) |
 | `coverage_map_test.rb` | every test linked from [Coverage](Coverage.md) exists |
 
-### Steep and the driver signatures (`sig/drivers.rbs`)
+### Steep and the driver signatures
 
-`rake steep` checks `examples/` against the generated `.rbs` files plus [`sig/drivers.rbs`](../sig/drivers.rbs), a
-hand-written stub for the pg, mysql2, sqlite3 and connection_pool APIs the generated code refers to (`PG.connect`,
-`PG::TextEncoder::*`, `PG::TypeMapByOid#add_coder`, `Mysql2::Error::ConnectionError`, `SQLite3::ResultSet.new`,
-`ConnectionPool.new`, ...). None of these gems ships signatures, and
-[gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) lacks several of the classes used (for example
-`PG::TypeMapInRuby`, `PG::DuplicatePstatement`, `Mysql2::Error::ConnectionError`, `SQLite3::ResultSet`). The stub
-declares only what the generated code uses, so Steep checks those calls (arity, keyword names, method names)
-instead of reporting `Ruby::UnknownConstant`.
+The driver gems (pg, mysql2, sqlite3, connection_pool) ship no RBS signatures, so `rake steep` takes them from the
+community [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection), the way a project using Steep normally
+does: [`rbs_collection.yaml`](../rbs_collection.yaml) names the source, `rbs_collection.lock.yaml` pins its revision,
+and `rake steep` runs `bundle exec rbs collection install --frozen` (into the git-ignored `.gem_rbs_collection/`)
+before `steep check`. Steep then checks the generated code's calls on driver constants (`PG.connect`,
+`PG::TextEncoder::*`, `PG::TypeMapByOid#add_coder`, `ConnectionPool.new`, ...): arity, keyword names, method names.
 
-Extend it when a generator change makes the generated code refer to a new driver constant or call a new method on
-one: `rake steep` then reports a `Ruby::UnknownConstant` or `Ruby::NoMethod`. Declare the constant or method as the
-gem defines it (check with `bundle exec ruby -e 'require "pg"; p PG::Foo.ancestors'`) instead of recording the
-diagnostic in `steep_expectations.yml`. The stub is for this repository's checks only: it is not part of the
-plugin or of the generated code.
+[`sig/drivers.rbs`](../sig/drivers.rbs) adds only what the collection does not declare yet (`PG::TypeMapInRuby`,
+`PG::DuplicatePstatement`, `PG::TextEncoder::TimestampWithTimeZone`, `Mysql2::Error::ConnectionError`,
+`SQLite3::ResultSet`, ...). When a generator change makes the generated code use a driver constant or method the
+collection lacks, `rake steep` reports `Ruby::UnknownConstant` or `Ruby::NoMethod`: declare it there as the gem defines
+it (check with `bundle exec ruby -e 'require "pg"; p PG::Foo.ancestors'`) instead of recording the diagnostic in
+`steep_expectations.yml`, or better, contribute it to gem_rbs_collection. Dependabot does not update the collection:
+run `bundle exec rbs collection update` now and then, and remove from `sig/drivers.rbs` whatever the collection has
+gained (RBS rejects a class or method declared twice). Neither file is part of the plugin or of the generated code.
 
 Calls on the connection objects themselves (`client.exec`, `client.query`, `stmt.step`) stay unchecked: the
 generated `.rbs` declares the connection a method receives as `untyped`, so users who run Steep do not need driver

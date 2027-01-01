@@ -106,6 +106,7 @@ Parameter values are never logged.
   `library "monitor"` for SQLite, and `library "timeout"` for a `rubyVersion` below 3.3. This repository's
   [`Steepfile`](../Steepfile) shows the full list for all three drivers. The driver gems ship no signatures, so
   Steep reports `Ruby::UnknownConstant` (a warning) for `PG`, `Mysql2`, `SQLite3` and `ConnectionPool` in the
-  generated code. To have those calls checked, give Steep signatures for them: the driver entries of
-  [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) (`rbs collection`), or your own stub like this
-  repository's [`sig/drivers.rbs`](../sig/drivers.rbs), which declares only what the generated code uses.
+  generated code. To have those calls checked, install the community signatures from
+  [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) (`rbs collection init`, then
+  `rbs collection install`), and declare the few classes it lacks yourself, as this repository does in
+  [`rbs_collection.yaml`](../rbs_collection.yaml) and [`sig/drivers.rbs`](../sig/drivers.rbs).

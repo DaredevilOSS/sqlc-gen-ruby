@@ -14,7 +14,7 @@ from the plugin.
 | A huge `sqlc.slice` fails | database limits (see MySQL and SQLite below) | `:copyfrom` the values into a table and join it |
 | `break` / `return` inside `transaction` rolls back | Ruby below 3.3 with its bundled `timeout` gem | `gem 'timeout', '>= 0.4'`, see [Transactions](Transactions.md#ruby-below-33-with-timeout--04) |
 | Steep cannot find `Monitor` / `Timeout` | the generated code uses them (`Monitor` on SQLite, `Timeout` for a `rubyVersion` below 3.3) | add `library "monitor"` / `library "timeout"` to your `Steepfile` |
-| Steep: `Cannot find the declaration of constant: PG` (or `Mysql2`, `SQLite3`, `ConnectionPool`) | the driver gems ship no RBS signatures | add signatures for them (gem_rbs_collection or a stub), see [Generated code](Generated-Code.md) |
+| Steep: `Cannot find the declaration of constant: PG` (or `Mysql2`, `SQLite3`, `ConnectionPool`) | the driver gems ship no RBS signatures | install them with `rbs collection install` (gem_rbs_collection), see [Generated code](Generated-Code.md) |
 
 ## PostgreSQL
 
