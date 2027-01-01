@@ -115,6 +115,16 @@
   diagnostics:
   - range:
       start:
+        line: 582
+        character: 95
+      end:
+        line: 582
+        character: 106
+    severity: WARNING
+    message: Empty kwargs doesn't have type annotation
+    code: Ruby::UnannotatedEmptyCollection
+  - range:
+      start:
         line: 614
         character: 54
       end:
