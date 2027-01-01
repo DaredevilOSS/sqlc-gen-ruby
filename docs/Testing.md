@@ -28,6 +28,27 @@ Each layer answers a different question, and each runs in CI.
 | `codec_test.rb` | the hand-written protobuf codec against Google's `google-protobuf` (a test-only gem) |
 | `coverage_map_test.rb` | every test linked from [Coverage](Coverage.md) exists |
 
+### Steep and the driver signatures (`sig/drivers.rbs`)
+
+`rake steep` checks `examples/` against the generated `.rbs` files plus [`sig/drivers.rbs`](../sig/drivers.rbs), a
+hand-written stub for the pg, mysql2, sqlite3 and connection_pool APIs the generated code refers to (`PG.connect`,
+`PG::TextEncoder::*`, `PG::TypeMapByOid#add_coder`, `Mysql2::Error::ConnectionError`, `SQLite3::ResultSet.new`,
+`ConnectionPool.new`, ...). None of these gems ships signatures, and
+[gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) lacks several of the classes used (for example
+`PG::TypeMapInRuby`, `PG::DuplicatePstatement`, `Mysql2::Error::ConnectionError`, `SQLite3::ResultSet`). The stub
+declares only what the generated code uses, so Steep checks those calls (arity, keyword names, method names)
+instead of reporting `Ruby::UnknownConstant`.
+
+Extend it when a generator change makes the generated code refer to a new driver constant or call a new method on
+one: `rake steep` then reports a `Ruby::UnknownConstant` or `Ruby::NoMethod`. Declare the constant or method as the
+gem defines it (check with `bundle exec ruby -e 'require "pg"; p PG::Foo.ancestors'`) instead of recording the
+diagnostic in `steep_expectations.yml`. The stub is for this repository's checks only: it is not part of the
+plugin or of the generated code.
+
+Calls on the connection objects themselves (`client.exec`, `client.query`, `stmt.step`) stay unchecked: the
+generated `.rbs` declares the connection a method receives as `untyped`, so users who run Steep do not need driver
+signatures for the generated signatures to load.
+
 * After an intended output change, rewrite the golden files and **read the diff**:
   `UPDATE_GOLDEN=1 bundle exec ruby -Itest test/extended_golden_test.rb`
 * After a new sqlc version or a schema change, refresh the fixtures with `scripts/capture_request.rb` (see its header).
