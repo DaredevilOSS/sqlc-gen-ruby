@@ -146,3 +146,5 @@ plugins
 .codegen-test*
 .examples-ruby-*
 .e2e-gems
+# installed by `rbs collection install` (rbs_collection.lock.yaml pins the revision)
+.gem_rbs_collection

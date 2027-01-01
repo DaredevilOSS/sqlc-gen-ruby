@@ -28,6 +28,28 @@ Each layer answers a different question, and each runs in CI.
 | `codec_test.rb` | the hand-written protobuf codec against Google's `google-protobuf` (a test-only gem) |
 | `coverage_map_test.rb` | every test linked from [Coverage](Coverage.md) exists |
 
+### Steep and the driver signatures
+
+The driver gems (pg, mysql2, sqlite3, connection_pool) ship no RBS signatures, so `rake steep` takes them from the
+community [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection), the way a project using Steep normally
+does: [`rbs_collection.yaml`](../rbs_collection.yaml) names the source, `rbs_collection.lock.yaml` pins its revision,
+and `rake steep` runs `bundle exec rbs collection install --frozen` (into the git-ignored `.gem_rbs_collection/`)
+before `steep check`. Steep then checks the generated code's calls on driver constants (`PG.connect`,
+`PG::TextEncoder::*`, `PG::TypeMapByOid#add_coder`, `ConnectionPool.new`, ...): arity, keyword names, method names.
+
+[`sig/drivers.rbs`](../sig/drivers.rbs) adds only what the collection does not declare yet (`PG::TypeMapInRuby`,
+`PG::DuplicatePstatement`, `PG::TextEncoder::TimestampWithTimeZone`, `Mysql2::Error::ConnectionError`,
+`SQLite3::ResultSet`, ...). When a generator change makes the generated code use a driver constant or method the
+collection lacks, `rake steep` reports `Ruby::UnknownConstant` or `Ruby::NoMethod`: declare it there as the gem defines
+it (check with `bundle exec ruby -e 'require "pg"; p PG::Foo.ancestors'`) instead of recording the diagnostic in
+`steep_expectations.yml`, or better, contribute it to gem_rbs_collection. Dependabot does not update the collection:
+run `bundle exec rbs collection update` now and then, and remove from `sig/drivers.rbs` whatever the collection has
+gained (RBS rejects a class or method declared twice). Neither file is part of the plugin or of the generated code.
+
+Calls on the connection objects themselves (`client.exec`, `client.query`, `stmt.step`) stay unchecked: the
+generated `.rbs` declares the connection a method receives as `untyped`, so users who run Steep do not need driver
+signatures for the generated signatures to load.
+
 * After an intended output change, rewrite the golden files and **read the diff**:
   `UPDATE_GOLDEN=1 bundle exec ruby -Itest test/extended_golden_test.rb`
 * After a new sqlc version or a schema change, refresh the fixtures with `scripts/capture_request.rb` (see its header).

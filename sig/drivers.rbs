@@ -1,0 +1,46 @@
+# Additions to the community driver signatures (gem_rbs_collection, see rbs_collection.yaml) for the constants the
+# generated code in examples/ uses and the collection does not declare yet. For `rake steep` only; not shipped with
+# the plugin or the generated code. When the collection adds one of these, drop it here (RBS rejects a class or
+# method declared twice). See docs/Testing.md.
+
+module PG
+  class DuplicatePstatement < SyntaxErrorOrAccessRuleViolation
+  end
+
+  class FeatureNotSupported < ServerError
+  end
+
+  class InvalidSqlStatementName < ServerError
+  end
+
+  class TypeMapInRuby < TypeMap
+    include TypeMap::DefaultTypeMappable
+
+    def typecast_result_value: (Result result, ::Integer tuple, ::Integer field) -> untyped
+  end
+
+  module TextEncoder
+    class TimestampWithTimeZone < SimpleEncoder
+      def encode: (untyped value) -> ::String?
+    end
+  end
+end
+
+module Mysql2
+  class Error
+    class ConnectionError < Error
+    end
+  end
+end
+
+module SQLite3
+  class Statement
+  end
+
+  class ResultSet
+    include ::Enumerable[::Array[untyped]]
+
+    def initialize: (Database[untyped] db, Statement stmt) -> void
+    def each: () { (::Array[untyped]) -> void } -> self
+  end
+end

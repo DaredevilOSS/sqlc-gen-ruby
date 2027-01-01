@@ -1,0 +1,10 @@
+# Community RBS signatures (https://github.com/ruby/gem_rbs_collection) for the gems in Gemfile.lock,
+# used by `rake steep` to type-check the generated code in examples/. Install with `bundle exec rbs collection install`.
+sources:
+  - type: git
+    name: ruby/gem_rbs_collection
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    revision: main
+    repo_dir: gems
+
+path: .gem_rbs_collection

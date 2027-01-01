@@ -25,6 +25,7 @@ task :rubocop do
 end
 
 task :steep do
+  sh 'bundle exec rbs collection install --frozen' # community driver signatures, see rbs_collection.yaml
   sh 'bundle exec steep check --with-expectations'
 end
 

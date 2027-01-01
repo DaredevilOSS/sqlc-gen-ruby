@@ -104,4 +104,9 @@ Parameter values are never logged.
   (`has_authors`), with `Naming/PredicatePrefix` disabled.
 * **Steep:** the `.rbs` files type-check with Steep. Add the standard libraries the code uses to your `Steepfile`:
   `library "monitor"` for SQLite, and `library "timeout"` for a `rubyVersion` below 3.3. This repository's
-  [`Steepfile`](../Steepfile) shows the full list for all three drivers.
+  [`Steepfile`](../Steepfile) shows the full list for all three drivers. The driver gems ship no signatures, so
+  Steep reports `Ruby::UnknownConstant` (a warning) for `PG`, `Mysql2`, `SQLite3` and `ConnectionPool` in the
+  generated code. To have those calls checked, install the community signatures from
+  [gem_rbs_collection](https://github.com/ruby/gem_rbs_collection) (`rbs collection init`, then
+  `rbs collection install`), and declare the few classes it lacks yourself, as this repository does in
+  [`rbs_collection.yaml`](../rbs_collection.yaml) and [`sig/drivers.rbs`](../sig/drivers.rbs).
